@@ -35,6 +35,7 @@ class SgsimPlot(PlotBase):
 
     Methods:
         plot: Plot realizations with optional mean lines.
+        plotly_plot: Return an interactive Plotly figure of realizations.
         mean_plot: Plot mean values of realizations.
         variance_plot: Plot variance of realizations.
         cdf_plot: Plot cumulative distribution function (CDF) for a specific location.
@@ -152,6 +153,43 @@ class SgsimPlot(PlotBase):
         else:
             raise TypeError("Argument 'realizations' should be list or None")
         self.curr_fig_num += 1
+
+    def plotly_plot(
+        self,
+        realizations: list[int] | None = None,
+        mean: float | int = 0,
+        y_title: str = 'Y',
+    ):
+        """Return a Plotly figure for all or selected zero-based realization indices.
+
+        Add the mean to each series and draw it as a reference line. Call
+        figure.show() or figure.write_html() to display or export the result.
+        """
+        try:
+            from plotly import graph_objects as go
+        except ModuleNotFoundError as exc:
+            if exc.name != 'plotly':
+                raise
+            raise ImportError('Install Plotly with pip install plotly') from exc
+
+        fields = self.random_fields
+        # The Python engine keeps the singleton y axis, while the C engine omits it.
+        if fields.ndim == 3 and fields.shape[2] == 1:
+            fields = fields[:, :, 0]
+        if fields.ndim != 2:
+            raise ValueError('Plotly realizations require a one-dimensional grid')
+
+        indices = range(len(fields)) if realizations is None else realizations
+        figure = go.Figure()
+        for index in indices:
+            figure.add_scatter(y=fields[index] + mean, mode='lines', name=f'Realization {index}')
+        figure.add_hline(y=mean, line_color='red', line_dash='dash')
+        figure.update_layout(
+            title='Realizations: ' + self.vmodel_name,
+            xaxis_title=self.xlabel,
+            yaxis_title=y_title,
+        )
+        return figure
 
     def mean_plot(
         self,

@@ -171,6 +171,21 @@ if __name__ == '__main__':
    <img src="https://github.com/Zncl2222/Stochastic_SGSIM/blob/main/figure/CDF.png"  width="50%"/>
 </p>
 
+### Interactive realizations
+
+Install Plotly separately with `pip install "plotly>=4.12"` to explore one-dimensional
+realizations. After running a simulation, choose zero-based realization indices or
+omit the list to show every realization. The returned figure can be customized
+or exported without opening a browser.
+
+```py
+fig = sgsim_py.plotly_plot([0, 1], mean=2, y_title='Elevation')
+fig.update_layout(template='plotly_white')
+fig.write_html('realizations.html')
+```
+
+### C example
+
 If you prefer to utilize pure C to execute this code, you can make modifications to the c_example.c file located in the root directory. Once you've made the necessary changes to c_example.c, you can compile and execute the code using the following commands:
 
 On Linux
