@@ -104,6 +104,29 @@ $$ Z(X_{simulation}) = Z(X_{estimate}) + RandomNormal(m = 0, \sigma^2 = \sigma_{
 pip install uc-sgsim
 ```
 
+### Interactive diagnostics (optional)
+
+Install with `pip install ".[plotly]"` from the repository root to enable
+interactive figures. The default installation continues to use Matplotlib.
+
+```python
+from uc_sgsim import Gaussian, UCSgsim
+from uc_sgsim.plotting.interactive import PlotlyPlot
+
+if __name__ == '__main__':
+    sim = UCSgsim(51, 5, Gaussian(12, 1, 6, 1), engine='python')
+    sim.run(n_processes=1, randomseed=123)
+    plots = PlotlyPlot(sim)
+    plots.mean_plot().write_html('mean.html')
+    sim.get_variogram(n_processes=1)
+    plots.variogram_plot().show()
+```
+
+Each method returns a Plotly figure for a one-dimensional grid. Use
+`mean_plot()`, `variance_plot()`, `hist_plot(x_location=10)` or
+`cdf_plot(x_location=10)` to explore the simulated fields.
+`theory_variogram_plot()` works even before running the simulation.
+
 ## Features
 * One dimensional unconditional randomfield generation with sequential gaussian simulation algorithm
 * Muti-cores simulation (mutiprocessing)
